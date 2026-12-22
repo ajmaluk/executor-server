@@ -1,13 +1,13 @@
 import unittest
 
 try:
+    from server import app as server_app
+    from server import config as server_config
+    from server import cors as server_cors
+except ImportError:
     import app as server_app
     import config as server_config
     import cors as server_cors
-except ImportError:
-    import server.app as server_app
-    import server.config as server_config
-    import server.cors as server_cors
 
 create_app = server_app.create_app
 ServerConfig = server_config.ServerConfig
@@ -175,9 +175,9 @@ class TestCodeExecutorServer(unittest.TestCase):
     def test_execute_busy_returns_503(self):
         """When all execution slots are busy, a request must receive HTTP 503, not a 200 with an error."""
         try:
-            from blueprints import executor_api
-        except ImportError:
             from server.blueprints import executor_api
+        except ImportError:
+            from blueprints import executor_api
 
         original = executor_api._execution_semaphore.acquire
         executor_api._execution_semaphore.acquire = lambda *a, **kw: False
